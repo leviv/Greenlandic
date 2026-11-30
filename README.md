@@ -29,8 +29,8 @@ The site uses Claude when it has an Anthropic API key (stored only in your brows
 
 ## Chrome extension
 
-1. `npm install && npm run build`
-2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, pick `extension/dist`.
+1. Download `greenlandic-translate-extension.zip` from the [latest release](https://github.com/leviv/Greenlandic/releases/latest) and unzip it (or build it: `npm install && npm run build` → `extension/dist`).
+2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, pick the unzipped folder.
 3. Optional: open the extension's options to add an Anthropic API key for Claude-quality translations.
 
 Greenlandic paragraphs get a small **Translate** button; right-click a selection for **Translate Greenlandic selection**.
