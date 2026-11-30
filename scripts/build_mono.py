@@ -1,7 +1,7 @@
 """Build data/mono/kl.txt: Greenlandic sentences from Leipzig, Wikipedia (HF snapshot),
 FineWeb-2, GlotCC and the kl side of the aligned parallel sources. Sentence-split,
 whitespace-normalized, >=3 words, language-checked with textutils.is_kl, deduplicated.
-Usage: uv run --with pyarrow python -I scripts/build_mono.py <data_dir>
+Usage: uv run --with pyarrow python -I scripts/build_mono.py <data_dir> [out_path]
 Prints per-source counts (sentences contributed first, in source order).
 """
 import glob, os, re, sys, json
@@ -27,7 +27,7 @@ def from_docs(texts):
 def sources():
     yield "leipzig", (l.split("\t", 1)[1] for l in open(os.path.join(R, "leipzig", "kal_newscrawl_2011_30K-sentences.txt"), encoding="utf-8"))
     yield "wikipedia", from_docs(pq.read_table(os.path.join(R, "klwiki", "hf_20231101_kl.parquet"), columns=["text"]).column("text").to_pylist())
-    for name, sub in (("naalakkersuisut", "naalakkersuisut"), ("knr", "knr"), ("nalunaarutit-laws", "greenland_laws"), ("inatsisartut", "inatsisartut")):
+    for name, sub in (("naalakkersuisut", "naalakkersuisut"), ("knr", "knr"), ("nalunaarutit-laws", "greenland_laws"), ("inatsisartut", "inatsisartut"), ("sullissivik", "sullissivik")):
         p = os.path.join(R, sub, "pairs.tsv")
         if os.path.exists(p):
             yield name, (l.split("\t", 1)[0] for l in open(p, encoding="utf-8"))
@@ -40,7 +40,8 @@ def main():
     seen = set()
     counts = {}
     os.makedirs(os.path.join(DATA, "mono"), exist_ok=True)
-    with open(os.path.join(DATA, "mono", "kl.txt"), "w", encoding="utf-8") as out:
+    out_path = sys.argv[2] if len(sys.argv) > 2 else os.path.join(DATA, "mono", "kl.txt")
+    with open(out_path, "w", encoding="utf-8") as out:
         for name, it in sources():
             n = 0
             for s in it:
@@ -57,7 +58,7 @@ def main():
                 n += 1
             counts[name] = counts.get(name, 0) + n
             print(name, counts[name], flush=True)
-    json.dump(counts, open(os.path.join(DATA, "mono", "kl.counts.json"), "w"), indent=1)
+    json.dump(counts, open(out_path + ".counts.json", "w"), indent=1)
     print("total", sum(counts.values()))
 
 

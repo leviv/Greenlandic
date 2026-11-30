@@ -7,7 +7,7 @@ const BLOCK_SELECTOR =
 const MIN_LENGTH = 25;
 const MAX_LENGTH = 6000;
 const MAX_BLOCKS = 300;
-const THRESHOLD = 0.55;
+const THRESHOLD = 0.45;
 const marked = new WeakSet();
 let blockCount = 0;
 

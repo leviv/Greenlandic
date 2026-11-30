@@ -91,7 +91,7 @@ export class Lexicon {
 
   longestAffix(tail, start) {
     const limit = Math.min(this.maxAffix, tail.length - start);
-    for (let length = limit; length >= 2; length -= 1) {
+    for (let length = limit; length >= 3; length -= 1) {
       const entry = this.affixes.get(tail.slice(start, start + length));
       if (entry) {
         return { length, entry };

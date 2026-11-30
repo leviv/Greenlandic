@@ -48,13 +48,15 @@ def smol(kind):
 
 def sources(lang):
     if lang == "en":
-        for c in ("Tatoeba", "Ubuntu", "translatewiki", "wikimedia", "QED"):
+        # OPUS QED en-kl is excluded: its "kl" side is mislabeled Greek subtitles.
+        for c in ("Tatoeba", "Ubuntu", "translatewiki", "wikimedia"):
             yield f"opus-{c.lower()}", opus(c, "en-kl", "en"), {}
         yield "smol-smolsent", smol("smolsent"), {}
         yield "smol-gatitos", smol("gatitos"), {"lexicon": True}
         yield "udhr", tsv(os.path.join(R, "udhr", "pairs.tsv"), "en"), {}
         yield "naalakkersuisut", tsv(os.path.join(R, "naalakkersuisut", "pairs.tsv"), "en"), {}
         yield "inatsisartut", tsv(os.path.join(R, "inatsisartut", "pairs.tsv"), "en"), {"min_words": 3}
+        yield "statbank", tsv(os.path.join(R, "statbank", "pairs.tsv"), "en"), {"lexicon": True}
     else:
         for c in ("Tatoeba", "Ubuntu"):
             yield f"opus-{c.lower()}", opus(c, "da-kl", "da"), {}
@@ -63,9 +65,11 @@ def sources(lang):
         yield "knr", tsv(os.path.join(R, "knr", "pairs.tsv"), "da"), {}
         yield "nalunaarutit-laws", tsv(os.path.join(R, "greenland_laws", "pairs.tsv"), "da"), {}
         yield "inatsisartut", tsv(os.path.join(R, "inatsisartut", "pairs.tsv"), "da"), {"min_words": 3}
+        yield "sullissivik", tsv(os.path.join(R, "sullissivik", "pairs.tsv"), "da"), {}
+        yield "statbank", tsv(os.path.join(R, "statbank", "pairs.tsv"), "da"), {"lexicon": True}
 
 
-UI_JUNK = re.compile(r"[{}%$<>\\]|^\W*$|_{2,}|\.{4,}")
+UI_JUNK = re.compile(r"%[sdbaAeHMmYyuiS0-9]|%\(|\{\{|\}\}|\$\d|<[a-z/]|\\[nt]|^\W*$|_{2,}|\.{4,}")
 
 
 def keep(k, o, lang, opts):
@@ -79,7 +83,9 @@ def keep(k, o, lang, opts):
     if not opts.get("lexicon"):
         if not is_kl(k) or is_kl(o):
             return False
-        if len(o.split()) >= 4 and not (is_en(o) if lang == "en" else is_da(o)):
+        if lang == "en" and is_da(o) and not is_en(o):
+            return False
+        if lang == "da" and is_en(o) and not is_da(o):
             return False
         if max(len(k), len(o)) > 25 and not (0.4 <= len(k) / len(o) <= 3.5):
             return False

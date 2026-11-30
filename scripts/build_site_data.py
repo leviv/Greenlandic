@@ -61,21 +61,29 @@ def read_tsv(name):
     return rows
 
 
-def build_examples(max_pairs=60000):
-    pairs = {}
+def build_examples(max_pairs=30000):
+    """Parallel examples for retrieval: human English pairs first, then
+    Danish-pivot pairs with Claude English, then other Danish pairs; laws last."""
     test = {row[0] for row in read_tsv("test-kl-en.tsv")}
+    pairs = {}
+
+    def add(kl, en="", da="", priority=9):
+        if kl in test or len(kl) > 400 or len(kl.split()) < 2:
+            return
+        row = pairs.setdefault(kl, {"en": "", "da": "", "priority": priority})
+        row["en"] = row["en"] or en
+        row["da"] = row["da"] or da
+        row["priority"] = min(row["priority"], priority)
+
     for kl, en, *rest in read_tsv("kl-en.tsv"):
-        if kl in test or len(kl) > 400:
-            continue
-        pairs.setdefault(kl, ["", ""])[0] = en
+        add(kl, en=en, priority=0)
+    for kl, en, *rest in read_tsv("distilled-da-pivot.tsv") + read_tsv("distilled-kl.tsv"):
+        add(kl, en=en, priority=1)
     for kl, da, *rest in read_tsv("kl-da.tsv"):
-        if kl in test or len(kl) > 400:
-            continue
-        pairs.setdefault(kl, ["", ""])[1] = da
-    rows = [[kl, en, da] for kl, (en, da) in pairs.items()]
-    # Keep full sentences first; UI strings are short and less useful.
-    rows.sort(key=lambda row: (not row[1], -min(len(row[0].split()), 12)))
-    rows = rows[:max_pairs]
+        add(kl, da=da, priority=3 if rest and rest[0] == "nalunaarutit-laws" else 2)
+
+    ranked = sorted(pairs.items(), key=lambda item: (item[1]["priority"], len(item[0])))
+    rows = [[kl, row["en"], row["da"]] for kl, row in ranked[:max_pairs]]
     path = OUT / "examples.json"
     path.write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("examples", len(rows), "pairs", round(path.stat().st_size / 1e6, 1), "MB")

@@ -47,9 +47,12 @@ if mode == "da":
         kl, da = parts[0], parts[1]
         if kl in test or kl in have_en or not good(kl) or not good(da):
             continue
-        items.append((kl, da))
+        source = parts[2] if len(parts) > 2 else ""
+        items.append((0 if source != "nalunaarutit-laws" else 1, random.random(), kl, da))
+    # Government and news text first (closest to what people translate), then laws.
+    items.sort()
+    items = [(kl, da) for _, _, kl, da in items[: n_batches * per_batch]]
     random.shuffle(items)
-    items = items[: n_batches * per_batch]
     (OUT / "da-source.tsv").write_text("".join(f"{i}\t{kl}\t{da}\n" for i, (kl, da) in enumerate(items)), encoding="utf-8")
     texts = [da for _, da in items]
 else:

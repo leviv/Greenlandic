@@ -222,7 +222,7 @@ function scheduleTranslate() {
   $("count").textContent = text ? `${text.length.toLocaleString()}` : "";
   debounceTimer = setTimeout(
     translate,
-    activeEngine() === "claude" ? 700 : 350,
+    activeEngine() === "claude" ? 1000 : 350,
   );
 }
 

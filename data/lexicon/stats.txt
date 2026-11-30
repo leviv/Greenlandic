@@ -1,0 +1,55 @@
+total headwords: 98139
+by kind: word=88523, stem=8719, affix=897
+with English gloss: 30842
+with Danish gloss: 24901
+with any gloss: 40867
+with forms: 3286
+multi-source: 31851
+affixes with English: 228, with Danish: 522, with any gloss: 684
+
+headwords per source (entry contributed to by source):
+  giellalt-lang-kal: 62576
+  giellalt-dict-kal-dan: 47996
+  giellalt-dict-kal-eng: 19442
+  oqaasileriffik-2018-kal-eng: 17516
+  wiktionary: 2582
+  wiktionary-translations: 1664
+
+headwords per source x kind:
+  giellalt-dict-kal-dan	affix	522
+  giellalt-dict-kal-dan	word	47474
+  giellalt-dict-kal-eng	word	19442
+  giellalt-lang-kal	affix	401
+  giellalt-lang-kal	stem	8719
+  giellalt-lang-kal	word	53456
+  oqaasileriffik-2018-kal-eng	word	17516
+  wiktionary	affix	227
+  wiktionary	word	2355
+  wiktionary-translations	affix	18
+  wiktionary-translations	word	1646
+
+POS (primary):
+  noun: 33256
+  verb: 32247
+  name: 16542
+  None: 7516
+  phrase: 6932
+  suffix: 885
+  particle: 571
+  pron: 123
+  intj: 23
+  adv: 14
+  enclitic: 11
+  num: 11
+  conj: 5
+  root: 2
+  prefix: 1
+
+raw records read per loader:
+  oqaasileriffik-2018-kal-eng: 23132
+  wiktionary: 2663
+  wiktionary-translations: 1858
+  giellalt-dict-kal-eng: 19895
+  giellalt-dict-kal-dan: {'words': 50721, 'affixes': 522, 'unglossed': 24072}
+  giellalt-lang-kal stems: {'nouns.lexc': 20830, 'nouns.lexc:inflected': 452, 'verbs.lexc:stem-only': 9022, 'verbs.lexc:linked': 15828, 'verbs.lexc:inflected': 124, 'particles.lexc': 923, 'particles.lexc:inflected': 16, 'pronouns.lexc': 129, 'pronouns.lexc:inflected': 72, 'numerals.lexc': 1, 'propernouns.lexc': 18186, 'propernouns.lexc:inflected': 10}
+  giellalt-lang-kal affix tags: 402

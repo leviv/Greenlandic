@@ -86,7 +86,7 @@ def main():
             if done[0] % 50 == 0:
                 print("article", done[0], len(items), flush=True)
 
-    threads = [threading.Thread(target=worker) for _ in range(4)]
+    threads = [threading.Thread(target=worker) for _ in range(6)]
     for t in threads:
         t.start()
     for t in threads:
