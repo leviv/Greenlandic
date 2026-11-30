@@ -12,6 +12,19 @@ Greenlandic is polysynthetic: one word is often a whole English clause (`Nuummuk
 4. **Claude Opus 5.5** (`src/core/claude.js`, `src/core/prompt.js`), given a cached Greenlandic grammar reference plus the analyses and examples above, translating with a Danish pivot when it helps.
 5. **An on-device model** for free/offline use: `Helsinki-NLP/opus-mt-kl-en`, fine-tuned on the parallel data and on Claude-made translations of Greenlandic text (distillation), quantized to ONNX and run in the browser with transformers.js.
 
+### Results
+
+chrF on held-out Greenlandic→English sentences (higher is better):
+
+| System | chrF |
+| --- | --- |
+| `Helsinki-NLP/opus-mt-kl-en` (starting point) | 23.9 (300 sentences) |
+| **Our on-device model** (fine-tuned on 8.6k human + 20.2k Claude-distilled pairs) | **27.7** (300 sentences) |
+| Claude (plain prompt) | 44.5 (first 100) |
+| **Claude + grammar reference + dictionary analyses + retrieved examples** | **44.7** (first 100) |
+
+The test set is mostly Google's SMOL sentences (English web text translated into Greenlandic), which are harder than everyday or government text; e.g. the on-device model went from "I lived in the bank" to "I live in Greenland" for *Kalaallit Nunaanni najugaqarpunga*. Distillation used two routes: Claude translating the **Danish** side of 19.6k Greenlandic–Danish government/law sentence pairs into English (the Greenlandic→Danish→English chain), and Claude translating 600 Greenlandic news sentences directly with the full dictionary-guided prompt.
+
 The site uses Claude when it has an Anthropic API key (stored only in your browser) or a translation server URL, and the on-device model otherwise. The **Word by word** panel shows the dictionary breakdown either way.
 
 ## Chrome extension

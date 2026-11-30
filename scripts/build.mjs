@@ -7,6 +7,7 @@
 import { build } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
+import { MODEL_ID } from "../src/core/model-version.js";
 
 const root = path.resolve(
   path.dirname(new URL(import.meta.url).pathname),
@@ -88,7 +89,7 @@ async function buildSite() {
     copy(r("build/data", file), path.join(out, "data", file));
   }
   for (const file of MODEL_FILES) {
-    copy(path.join(modelDir, file), path.join(out, "model/leviv/kl-en", file));
+    copy(path.join(modelDir, file), path.join(out, `model/${MODEL_ID}`, file));
   }
   for (const file of WASM_FILES) {
     copy(

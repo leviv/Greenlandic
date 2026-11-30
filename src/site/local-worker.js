@@ -1,6 +1,7 @@
 // Web Worker that runs the on-device Greenlandic→English model.
 
 import { env, pipeline } from "@huggingface/transformers";
+import { MODEL_ID } from "../core/model-version.js";
 
 let translatorPromise = null;
 
@@ -14,7 +15,7 @@ function load(modelBase, wasmBase) {
   env.remoteHost = modelBase;
   env.remotePathTemplate = "{model}/";
   env.backends.onnx.wasm.wasmPaths = wasmBase;
-  translatorPromise = pipeline("translation", "leviv/kl-en", {
+  translatorPromise = pipeline("translation", MODEL_ID, {
     dtype: "q8",
     device: "wasm",
     progress_callback: (event) => {
@@ -58,7 +59,7 @@ self.onmessage = async (event) => {
     for (const piece of splitSentences(text)) {
       if (piece.text) {
         const [result] = await translator(piece.text, {
-          num_beams: 2,
+          num_beams: 3, no_repeat_ngram_size: 3, repetition_penalty: 1.15,
           max_new_tokens: 256,
         });
         output +=

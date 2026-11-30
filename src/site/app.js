@@ -40,19 +40,32 @@ function activeEngine() {
 
 // ---------- data ----------
 
-let dataPromise = null;
-function loadData() {
-  if (!dataPromise) {
-    dataPromise = Promise.all([
-      fetch("data/lexicon.json").then((response) => response.json()),
-      fetch("data/examples.json").then((response) => response.json()),
-    ]).then(([lexiconEntries, pairs]) => ({
-      lexicon: new Lexicon(lexiconEntries),
-      examples: new ExampleIndex(pairs),
-      counts: { words: lexiconEntries.length, examples: pairs.length },
-    }));
+let lexiconPromise = null;
+let examplesPromise = null;
+
+function loadLexicon() {
+  if (!lexiconPromise) {
+    lexiconPromise = fetch("data/lexicon.json")
+      .then((response) => response.json())
+      .then((entries) => new Lexicon(entries));
   }
-  return dataPromise;
+  return lexiconPromise;
+}
+
+// Parallel examples are only needed by the Claude engine.
+function loadExamples() {
+  if (!examplesPromise) {
+    examplesPromise = fetch("data/examples.json")
+      .then((response) => response.json())
+      .then((pairs) => new ExampleIndex(pairs));
+  }
+  return examplesPromise;
+}
+
+async function loadData(engine) {
+  const lexicon = await loadLexicon();
+  const examples = engine === "claude" ? await loadExamples() : null;
+  return { lexicon, examples };
 }
 
 // ---------- on-device engine ----------
@@ -155,7 +168,7 @@ async function translate() {
   );
 
   try {
-    const data = await loadData();
+    const data = await loadData(engine);
     if (controller.signal.aborted) {
       return;
     }
@@ -339,8 +352,7 @@ fetch("config.json")
     }
   });
 
-loadData().then(({ counts }) => {
-  source.placeholder = `Allaguk… (type or paste Greenlandic)`;
-  document.querySelector("footer").title =
-    `${counts.words.toLocaleString()} dictionary entries · ${counts.examples.toLocaleString()} example sentences`;
-});
+loadLexicon();
+if (activeEngine() === "claude") {
+  loadExamples();
+}
