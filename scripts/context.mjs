@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import { ExampleIndex } from "../src/core/examples.js";
 import { Lexicon } from "../src/core/lexicon.js";
+import { describeCG } from "../src/core/kal-analysis.js";
 import { buildUserMessage } from "../src/core/prompt.js";
 
 const [input, perLine = "4"] = process.argv.slice(2);
@@ -25,6 +26,12 @@ const exclude = new Set(
     : [],
 );
 
+// Optional: CG analyses from the lang-kal analyzer, one block per input line,
+// separated by "=====LINE=====" (see analyzer/).
+const cgBlocks = process.env.CG_FILE
+  ? fs.readFileSync(process.env.CG_FILE, "utf8").split("=====LINE=====")
+  : null;
+
 const lines = fs
   .readFileSync(input, "utf8")
   .split("\n")
@@ -39,6 +46,7 @@ lines.forEach((text, index) => {
     target: "en",
     lexicon,
     examples: found,
+    analyses: cgBlocks ? describeCG(cgBlocks[index], lexicon) : null,
   }).replace(
     /\n\nTranslate the Greenlandic text into English\. Output only the translation\.$/,
     "",

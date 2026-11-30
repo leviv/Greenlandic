@@ -74,7 +74,7 @@ export function buildSystemPrompt(target) {
   return `You are the world's best translator from Kalaallisut (West Greenlandic, ISO 639: kl/kal) into ${language}. You have deep knowledge of Greenlandic morphology, Greenlandic society, place names, institutions and the Danish that Greenlandic texts borrow from.
 
 How to translate:
-1. Segment each Greenlandic word into stem + postbases + ending, using the dictionary analyses supplied with the text and the reference below. The analyses come from an automatic prefix matcher: they are usually right about the stem but can be wrong, so check them against the sentence. Dictionary glosses may be in Danish; use them.
+1. Segment each Greenlandic word into stem + postbases + ending, using the dictionary analyses supplied with the text and the reference below. Morphological analyses come from the lang-kal analyzer with context disambiguation (stem + uppercase suffix tags with glosses + ending); they are usually right. Dictionary analyses come from an automatic prefix matcher and are rougher. Either can be wrong, so check them against the sentence. Dictionary glosses may be in Danish; use them.
 2. Use the retrieved parallel examples to see how similar words and phrases are translated in real texts, including fixed official terms. Prefer their wording when they match.
 3. When it helps, think through a Danish rendering first (Greenlandic official texts are usually written alongside Danish), then write natural, idiomatic ${language}.
 4. Produce a faithful translation: keep every piece of meaning, the register and tone, names, numbers, dates and formatting (line breaks, lists, punctuation). Keep proper names in Greenlandic spelling and add the common ${language} name in parentheses only for well-known places when the ${language} reader would otherwise not recognize it (e.g. Ilulissat stays Ilulissat; Kalaallit Nunaat becomes Greenland).
@@ -87,11 +87,15 @@ ${AFFIX_TABLE}
 `;
 }
 
-export function buildUserMessage({ text, target, lexicon, examples }) {
+export function buildUserMessage({ text, target, lexicon, examples, analyses }) {
   const language = TARGETS[target] ?? "English";
   const sections = [];
 
-  if (lexicon) {
+  if (analyses && analyses.length > 0) {
+    sections.push(
+      `<morphological_analyses>\n${analyses.join("\n")}\n</morphological_analyses>`,
+    );
+  } else if (lexicon) {
     const lines = [];
     const seen = new Set();
     for (const word of words(text)) {
