@@ -65,10 +65,12 @@ def build_examples(max_pairs=30000):
     """Parallel examples for retrieval: human English pairs first, then
     Danish-pivot pairs with Claude English, then other Danish pairs; laws last."""
     test = {row[0] for row in read_tsv("test-kl-en.tsv")}
+    # KNR news is copyrighted with no open licence: train on it, never publish it.
+    unpublishable = {row[0] for row in read_tsv("kl-da.tsv") if row[2:3] == ["knr"]}
     pairs = {}
 
     def add(kl, en="", da="", priority=9):
-        if kl in test or len(kl) > 400 or len(kl.split()) < 2:
+        if kl in test or kl in unpublishable or len(kl) > 400 or len(kl.split()) < 2:
             return
         row = pairs.setdefault(kl, {"en": "", "da": "", "priority": priority})
         row["en"] = row["en"] or en
@@ -77,7 +79,7 @@ def build_examples(max_pairs=30000):
 
     for kl, en, *rest in read_tsv("kl-en.tsv"):
         add(kl, en=en, priority=0)
-    for kl, en, *rest in read_tsv("distilled-da-pivot.tsv") + read_tsv("distilled-kl.tsv"):
+    for kl, en, *rest in read_tsv("distilled-da-pivot.tsv"):
         add(kl, en=en, priority=1)
     for kl, da, *rest in read_tsv("kl-da.tsv"):
         add(kl, da=da, priority=3 if rest and rest[0] == "nalunaarutit-laws" else 2)
