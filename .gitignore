@@ -1,0 +1,9 @@
+node_modules/
+build/
+train/.venv/
+train/out*/
+train/runs/
+data/raw/
+extension/dist/
+.DS_Store
+__pycache__/

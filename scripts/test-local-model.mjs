@@ -1,0 +1,10 @@
+import { pipeline, env } from "@huggingface/transformers";
+const dir = process.argv[2];
+env.allowRemoteModels = false;
+env.localModelPath = dir.replace(/[^/]+\/?$/, "");
+const name = dir.replace(/\/$/, "").split("/").pop();
+const t = await pipeline("translation", name, { dtype: "q8" });
+const src = ["Qujanaq, ajunngilanga.", "Kalaallit Nunaanni najugaqarpunga.", "Illit qanoq ateqarpit?"];
+const t0 = Date.now();
+for (const s of src) console.log(s, "=>", (await t(s, { num_beams: 1, max_new_tokens: 64 }))[0].translation_text);
+console.log("ms", Date.now() - t0);

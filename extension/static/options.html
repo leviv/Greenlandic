@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Greenlandic Translate settings</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 20px; color: #1f2328; }
+    h1 { font-size: 20px; font-weight: 500; }
+    label { display: block; margin: 14px 0; }
+    input[type=password], input[type=url] { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px 10px; border: 1px solid #dde1e6; border-radius: 8px; font: inherit; }
+    small { color: #69707a; }
+    .radio { display: flex; gap: 8px; align-items: flex-start; }
+    #saved { color: #1a7f37; margin-left: 8px; }
+    button { font: inherit; padding: 8px 18px; border: 0; border-radius: 999px; background: #1a66d6; color: #fff; cursor: pointer; }
+    @media (prefers-color-scheme: dark) { body { background: #121416; color: #e8eaed; } input { background: #1b1e22; color: inherit; border-color: #2d3237 !important; } }
+  </style>
+</head>
+<body>
+  <h1>Greenlandic Translate</h1>
+  <label class="radio"><input type="radio" name="engine" value="claude"> <span><b>Claude</b> — best quality (Claude Opus 5.5 + Greenlandic dictionary and parallel texts). Needs an API key or a translation server.</span></label>
+  <label class="radio"><input type="radio" name="engine" value="local"> <span><b>On-device</b> — free and private, less accurate. Downloads a ~110 MB model once.</span></label>
+  <label>Anthropic API key <input id="api-key" type="password" autocomplete="off" placeholder="sk-ant-…"><small>Stored in this browser only and sent only to api.anthropic.com.</small></label>
+  <label>Or translation server URL <input id="proxy-url" type="url" placeholder="https://…"></label>
+  <label class="radio"><input id="auto" type="checkbox"> <span>Show “Translate” buttons under Greenlandic text automatically</span></label>
+  <button id="save">Save</button><span id="saved"></span>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

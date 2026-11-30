@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Greenlandic Translate</title>
+    <meta
+      name="description"
+      content="Translate Greenlandic (Kalaallisut) to English with Claude, a Greenlandic dictionary and real parallel texts, or fully on-device."
+    />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>
+        <img src="icon.svg" alt="" width="22" height="22" /> Greenlandic
+        Translate
+      </h1>
+      <button
+        id="settings-button"
+        class="icon-button"
+        aria-label="Settings"
+        title="Settings"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.8 1.7 1l.4 2.6h4l.4-2.6c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"
+            transform="translate(-1 0)"
+          />
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <div class="langbar">
+        <span class="lang">Greenlandic</span>
+        <span class="arrow" aria-hidden="true">→</span>
+        <select id="target" class="lang" aria-label="Translate into">
+          <option value="en">English</option>
+          <option value="da">Danish</option>
+        </select>
+      </div>
+
+      <div class="panes">
+        <section class="pane source">
+          <textarea
+            id="source"
+            placeholder="Allaguk…"
+            aria-label="Greenlandic text"
+            spellcheck="false"
+            autofocus
+          ></textarea>
+          <div class="pane-footer">
+            <button
+              id="clear"
+              class="icon-button"
+              aria-label="Clear"
+              title="Clear"
+              hidden
+            >
+              ✕
+            </button>
+            <span id="count" class="muted"></span>
+          </div>
+        </section>
+        <section class="pane target">
+          <div id="output" aria-live="polite">
+            <span class="placeholder">Translation</span>
+          </div>
+          <div class="pane-footer">
+            <span id="status" class="muted"></span>
+            <button
+              id="copy"
+              class="icon-button"
+              aria-label="Copy translation"
+              title="Copy"
+              hidden
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                aria-hidden="true"
+              >
+                <path
+                  fill="currentColor"
+                  d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"
+                />
+              </svg>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <details id="breakdown" hidden>
+        <summary>Word by word</summary>
+        <ul id="breakdown-list"></ul>
+      </details>
+
+      <p id="engine-note" class="muted note"></p>
+    </main>
+
+    <dialog id="settings">
+      <form method="dialog">
+        <h2>Translation engine</h2>
+        <label class="radio"
+          ><input type="radio" name="engine" value="claude" />
+          <span
+            ><strong>Claude</strong> — best quality. Uses Claude Opus 5.5 with a
+            Greenlandic dictionary and real Greenlandic–English/Danish
+            texts.</span
+          ></label
+        >
+        <label class="radio"
+          ><input type="radio" name="engine" value="local" />
+          <span
+            ><strong>On-device</strong> — free, private, works offline. Faster,
+            less accurate.</span
+          ></label
+        >
+        <label class="field"
+          >Anthropic API key
+          <input
+            id="api-key"
+            type="password"
+            autocomplete="off"
+            placeholder="sk-ant-…"
+          />
+          <small>Stored only in this browser and sent only to Anthropic.</small>
+        </label>
+        <label class="field"
+          >Or translation server URL
+          <input id="proxy-url" type="url" placeholder="https://…" />
+          <small
+            >A server running <code>server/worker.js</code> that holds the
+            key.</small
+          >
+        </label>
+        <div class="actions">
+          <button value="save" class="primary">Done</button>
+        </div>
+      </form>
+    </dialog>
+
+    <footer class="muted">
+      Dictionary: Wiktionary, GiellaLT · Texts: OPUS, Government of Greenland
+      and others · <a href="https://github.com/leviv/Greenlandic">Source</a> ·
+      <a href="https://github.com/leviv/Greenlandic#chrome-extension"
+        >Chrome extension</a
+      >
+    </footer>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

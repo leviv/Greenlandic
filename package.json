@@ -1,0 +1,13 @@
+{
+  "name": "greenlandic",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@huggingface/transformers": "^4.3.2",
+    "esbuild": "^0.28.2"
+  }
+}
