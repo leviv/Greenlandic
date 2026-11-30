@@ -1,7 +1,7 @@
 """Score a model or a hypothesis file on the held-out test set.
 
 usage:
-  python evaluate.py model <model dir or hub id> [limit]
+  python evaluate.py model <model dir or hub id> [limit] [test.tsv]
   python evaluate.py hyps <hyps.txt> [limit]      # one hypothesis per test line, in order
 """
 
@@ -13,7 +13,8 @@ import sacrebleu
 ROOT = Path(__file__).resolve().parent.parent
 mode, target = sys.argv[1], sys.argv[2]
 limit = int(sys.argv[3]) if len(sys.argv) > 3 else None
-rows = [line.rstrip("\n").split("\t")[:2] for line in open(ROOT / "data/parallel/test-kl-en.tsv", encoding="utf-8") if line.strip()]
+TEST = Path(sys.argv[4]) if len(sys.argv) > 4 else ROOT / "data/parallel/test-kl-en.tsv"
+rows = [line.rstrip("\n").split("\t")[:2] for line in open(TEST, encoding="utf-8") if line.strip()]
 rows = rows[:limit] if limit else rows
 
 if mode == "model":

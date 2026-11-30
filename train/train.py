@@ -4,6 +4,7 @@ usage: python train.py <train.tsv> <dev.tsv> <out dir> [epochs]
 TSV columns: kl \t en [\t weight]   (weight: integer repeat count, default 1)
 """
 
+import os
 import random
 import sys
 import time
@@ -12,7 +13,7 @@ import sacrebleu
 import torch
 from transformers import MarianMTModel, MarianTokenizer, get_linear_schedule_with_warmup
 
-BASE = "Helsinki-NLP/opus-mt-kl-en"
+BASE = os.environ.get("INIT", "Helsinki-NLP/opus-mt-kl-en")
 train_path, dev_path, out_dir = sys.argv[1:4]
 epochs = int(sys.argv[4]) if len(sys.argv) > 4 else 6
 device = "mps" if torch.backends.mps.is_available() else "cpu"

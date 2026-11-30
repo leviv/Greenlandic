@@ -74,21 +74,6 @@ const WORD_CLASSES = new Set([
   "Prop",
   "Pali",
 ]);
-const CITATION_ENDINGS = [
-  "",
-  "q",
-  "k",
-  "t",
-  "voq",
-  "poq",
-  "rpoq",
-  "oq",
-  "vaa",
-  "paa",
-  "rpaa",
-  "aa",
-];
-
 // Parses CG stream format: "<word>" lines followed by indented reading lines.
 export function parseCG(text) {
   const tokens = [];
@@ -113,14 +98,25 @@ export function parseCG(text) {
   );
 }
 
+const VERB_ENDINGS = ["voq", "poq", "rpoq", "oq", "vaa", "paa", "rpaa", "aa"];
+const TRANSITIVE_ENDINGS = ["vaa", "paa", "rpaa", "aa", "voq", "poq", "rpoq", "oq"];
+const NOUN_ENDINGS = ["", "q", "k", "t", "it"];
+
+// The analyzer's lemma is a bare stem (sinnattor, iter); dictionary headwords
+// are citation forms (sinnattorpoq). Verb stems carry Gram/IV or Gram/TV
+// before their first derivation.
 function lemmaGloss(lexicon, lemma, tags) {
   if (!lexicon) {
-    return "";
+    return null;
   }
-  const transitive = tags.includes("Gram/TV");
-  const endings = transitive
-    ? ["paa", "vaa", "aa", ...CITATION_ENDINGS]
-    : CITATION_ENDINGS;
+  const firstDer = tags.findIndex((tag) => tag.startsWith("Der/"));
+  const own = firstDer < 0 ? tags : tags.slice(0, firstDer);
+  const verb = own.includes("Gram/IV") || own.includes("Gram/TV") || own.includes("V");
+  const endings = !verb
+    ? [...NOUN_ENDINGS, ...VERB_ENDINGS]
+    : own.includes("Gram/TV")
+      ? [...TRANSITIVE_ENDINGS, ...NOUN_ENDINGS]
+      : [...VERB_ENDINGS, ...NOUN_ENDINGS];
   for (const ending of endings) {
     const entry = lexicon.lookup(lemma + ending);
     if (entry) {

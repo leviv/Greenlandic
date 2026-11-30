@@ -19,7 +19,8 @@ chrF on held-out Greenlandic→English sentences (higher is better):
 | System | chrF |
 | --- | --- |
 | `Helsinki-NLP/opus-mt-kl-en` (starting point) | 23.9 (300 sentences) |
-| **Our on-device model** (fine-tuned on 8.6k human + 20.2k Claude-distilled pairs) | **27.7** (300 sentences) |
+| Our on-device model, round 3 (8.6k human + 20.2k Claude-distilled pairs) | 27.7 (300 sentences) |
+| **Our on-device model, round 4** (+ 80k Danish→English pivoted pairs, 4.6k Claude-made everyday and chat pairs) | **29.9** (300 sentences) |
 | Claude (plain prompt) | 44.5 (first 100) |
 | **Claude + grammar reference + dictionary analyses + retrieved examples** | **44.7** (first 100) |
 

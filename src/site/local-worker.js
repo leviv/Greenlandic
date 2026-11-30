@@ -31,7 +31,10 @@ function load(modelBase, wasmBase) {
   return translatorPromise;
 }
 
+const EMOJI = /((?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\u200D|\uFE0F)+)/u;
+
 // Translates sentence by sentence so long inputs stay within the model's window.
+// Emoji end a sentence and are copied through, since the model can't output them.
 function splitSentences(text) {
   const out = [];
   for (const line of text.split(/\n/)) {
@@ -39,9 +42,23 @@ function splitSentences(text) {
       out.push({ text: "", newline: true });
       continue;
     }
-    const parts = line.match(/[^.!?]+[.!?]*\s*/g) ?? [line];
-    parts.forEach((part, index) =>
-      out.push({ text: part.trim(), newline: index === parts.length - 1 }),
+    const pieces = [];
+    for (const chunk of line.split(EMOJI)) {
+      if (!chunk.trim()) {
+        continue;
+      }
+      if (EMOJI.test(chunk)) {
+        pieces.push({ keep: chunk.trim() });
+        continue;
+      }
+      for (const part of chunk.match(/[^.!?]+[.!?]*\s*/g) ?? [chunk]) {
+        if (part.trim()) {
+          pieces.push({ text: part.trim() });
+        }
+      }
+    }
+    pieces.forEach((piece, index) =>
+      out.push({ ...piece, newline: index === pieces.length - 1 }),
     );
   }
   return out;
@@ -57,14 +74,16 @@ self.onmessage = async (event) => {
     }
     let output = "";
     for (const piece of splitSentences(text)) {
-      if (piece.text) {
+      if (piece.keep) {
+        output += ` ${piece.keep}`;
+      } else if (piece.text) {
         const [result] = await translator(piece.text, {
           num_beams: 3, no_repeat_ngram_size: 3, repetition_penalty: 1.15,
           max_new_tokens: 256,
         });
         output +=
           (output && !output.endsWith("\n") ? " " : "") +
-          result.translation_text;
+          result.translation_text.replace(/\s+([.,!?;:])/g, "$1");
       }
       if (piece.newline) {
         output += "\n";
